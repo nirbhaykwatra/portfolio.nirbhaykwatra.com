@@ -1,0 +1,12 @@
+---
+import { LINKS } from '../consts';
+
+const items = [
+	{ label: 'Email', href: LINKS.email && `mailto:${LINKS.email}` },
+	{ label: 'GitHub', href: LINKS.github },
+	{ label: 'LinkedIn', href: LINKS.linkedin },
+	{ label: 'Resume', href: LINKS.resume },
+].filter((item) => item.href);
+---
+
+{items.length > 0 && <div class="text-links">{items.map((item) => <a href={item.href}>{item.label}</a>)}</div>}

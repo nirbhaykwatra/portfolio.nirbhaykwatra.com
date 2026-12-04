@@ -1,0 +1,90 @@
+---
+title: 'Sample: a game programming write-up'
+tagline: 'A placeholder project that shows every block you can use. Replace it with your own.'
+date: 2026-04-01
+disciplines: [game]
+featured: true
+draft: true
+cover: './cover.png'
+coverAlt: 'Placeholder grid with three outlined rectangles'
+
+glance:
+  duration: '3 months'
+  team: 3
+  role: 'Gameplay programmer'
+  stack: ['Unity', 'C#', 'FMOD']
+
+summary:
+  overview: 'Say what the game is and what you owned on it. Two sentences is plenty for someone skimming between applications.'
+  highlights:
+    - 'Lead with the hardest system you built.'
+    - 'Then a result someone can picture or measure.'
+
+links:
+  - label: 'Source code'
+    url: 'https://example.com'
+---
+
+import before from './before.png';
+import after from './after.png';
+import clip from './clip.mp4';
+
+## Starting point
+
+Write normally in Markdown. **Bold**, *italics*, [links](https://docs.astro.build), `inline code`
+and lists all work.
+
+- The problem you were solving
+- The constraints you had
+- What you already knew
+
+## Feature breakdown
+
+### A looping clip
+
+<Video src={clip} loop label="A square sliding from side to side" caption="Use a silent loop where you might have used a GIF." />
+
+### Code with a file name
+
+<Snippet title="Health.cs" caption="Captions explain why the code matters.">
+
+```csharp
+public sealed class Health : MonoBehaviour
+{
+    [SerializeField] private int max = 100;
+    public event Action<int> Changed;
+    public int Current { get; private set; }
+
+    private void Awake() => Current = max;
+
+    public void Damage(int amount)
+    {
+        Current = Mathf.Clamp(Current - amount, 0, max);
+        Changed?.Invoke(Current);
+    }
+}
+```
+
+</Snippet>
+
+<Note title="A decision worth calling out">
+Use a note for a trade-off: what you chose, what you rejected, and why.
+</Note>
+
+### Side by side
+
+<Gallery wide caption="Two figures in a gallery sit side by side and stack on phones.">
+  <Figure src={before} alt="Grey placeholder labelled before" />
+  <Figure src={after} alt="Amber placeholder labelled after" />
+</Gallery>
+
+## Process notes
+
+| Option | Upside | Downside |
+| --- | --- | --- |
+| First approach | Quick to build | Hard to extend |
+| Second approach | Scales well | More setup |
+
+## What I'd do differently
+
+Close with what you learned. It's often the part interviewers ask about.

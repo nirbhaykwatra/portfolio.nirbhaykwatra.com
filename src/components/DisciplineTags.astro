@@ -1,0 +1,21 @@
+---
+import { DISCIPLINES, type Discipline } from '../consts';
+
+interface Props {
+	disciplines: Discipline[];
+	draft?: boolean;
+}
+
+const { disciplines, draft } = Astro.props;
+---
+
+<ul class="tags">
+	{
+		disciplines.map((id) => (
+			<li class="tag" style={`--tag: ${DISCIPLINES[id].color}`}>
+				{DISCIPLINES[id].label}
+			</li>
+		))
+	}
+	{draft && <li class="tag" style="--tag: #ff9d8a">Draft, not published</li>}
+</ul>

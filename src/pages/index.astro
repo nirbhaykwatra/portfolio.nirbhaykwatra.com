@@ -1,27 +1,63 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import ContactLinks from '../components/ContactLinks.astro';
+import ProjectList from '../components/ProjectList.astro';
+import Layout from '../layouts/Base.astro';
+import { getProjects } from '../lib/projects';
+
+const projects = await getProjects();
+const featured = projects.filter((project) => project.data.featured);
+// Fall back to the newest work until something is marked featured.
+const shown = (featured.length ? featured : projects).slice(0, 4);
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>I'm Nirbhay.</h1>
-			<p>
-				I'm a game programmer based in Vancouver, Canada. For 14 years, I have wanted to make games which excite me.
-			</p>
-			<p>
-				For 4 years, that's what I've done.
-			</p>
+<Layout>
+	<section class="hero">
+		<h1>I'm Nirbhay.</h1>
+		<p>
+			I'm a game programmer based in Vancouver, Canada. For 14 years, I have wanted to make games
+			which excite me.
+		</p>
+		<p>For 4 years, that's what I've done.</p>
+		<ContactLinks />
+	</section>
 
-		</main>
-		<Footer />
-	</body>
-</html>
+	<section>
+		<h2 class="section-title">Selected work</h2>
+		{
+			shown.length ? (
+				<>
+					<ProjectList projects={shown} headingLevel="h3" />
+					<p><a href="/projects">See all projects</a></p>
+				</>
+			) : (
+				<p>Project write-ups are on the way.</p>
+			)
+		}
+	</section>
+</Layout>
+
+<style>
+	.hero {
+		padding-block: 1.5rem 5rem;
+	}
+	h1 {
+		font-size: clamp(3.25rem, 11vw, 7.5rem);
+		font-weight: 800;
+		letter-spacing: -0.035em;
+		line-height: 0.95;
+		margin-bottom: 2rem;
+	}
+	.hero p {
+		font-size: 1.375rem;
+		line-height: 1.55;
+		max-width: 36rem;
+		margin-bottom: 0.75rem;
+	}
+	.hero :global(.text-links) {
+		margin-top: 1.5rem;
+	}
+	.section-title {
+		font-size: 1.5rem;
+		margin-bottom: 1.25rem;
+	}
+</style>

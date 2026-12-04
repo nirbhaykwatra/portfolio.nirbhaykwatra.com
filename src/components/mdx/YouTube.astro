@@ -1,0 +1,21 @@
+---
+interface Props {
+	/** The part after watch?v= */
+	id: string;
+	title: string;
+	caption?: string;
+	wide?: boolean;
+}
+
+const { id, title, caption, wide } = Astro.props;
+---
+
+<figure class:list={['media', { wide }]}>
+	<iframe
+		src={`https://www.youtube-nocookie.com/embed/${id}`}
+		title={title}
+		loading="lazy"
+		allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+		allowfullscreen></iframe>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>

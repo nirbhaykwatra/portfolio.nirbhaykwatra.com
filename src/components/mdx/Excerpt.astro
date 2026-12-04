@@ -1,0 +1,13 @@
+---
+interface Props {
+	/** Where the passage comes from */
+	source?: string;
+}
+
+const { source } = Astro.props;
+---
+
+<figure class="excerpt">
+	<blockquote><slot /></blockquote>
+	{source && <figcaption>{source}</figcaption>}
+</figure>

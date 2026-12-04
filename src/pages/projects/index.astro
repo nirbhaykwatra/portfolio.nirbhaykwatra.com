@@ -1,0 +1,89 @@
+---
+import ProjectList from '../../components/ProjectList.astro';
+import { DISCIPLINES, type Discipline } from '../../consts';
+import Layout from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/projects';
+
+const projects = await getProjects();
+// Only offer filters for kinds of work that actually have a project.
+const used = (Object.keys(DISCIPLINES) as Discipline[]).filter((id) =>
+	projects.some((project) => project.data.disciplines.includes(id)),
+);
+---
+
+<Layout title="Projects">
+	<h1 class="page-title">Projects</h1>
+	<p class="lede">Games, web apps, levels and writing.</p>
+
+	{
+		used.length > 1 && (
+			<div class="filters" role="group" aria-label="Filter by kind of work" hidden>
+				<button type="button" data-filter="all" aria-pressed="true">All</button>
+				{used.map((id) => (
+					<button type="button" data-filter={id} aria-pressed="false" style={`--tag: ${DISCIPLINES[id].color}`}>
+						{DISCIPLINES[id].label}
+					</button>
+				))}
+			</div>
+		)
+	}
+
+	{projects.length ? <ProjectList projects={projects} /> : <p>Project write-ups are on the way.</p>}
+</Layout>
+
+<style>
+	.lede {
+		margin-bottom: 2rem;
+	}
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+	}
+	.filters[hidden] {
+		display: none;
+	}
+	button {
+		--tag: var(--color-link);
+		font-size: 1rem;
+		padding: 0.35rem 0.9rem;
+		border: 1px solid var(--color-line);
+		border-radius: 6px;
+		cursor: pointer;
+	}
+	button:hover {
+		border-color: var(--tag);
+	}
+	button[aria-pressed='true'] {
+		background: var(--tag);
+		border-color: var(--tag);
+		color: var(--color-bg);
+		font-weight: 700;
+	}
+</style>
+
+<script>
+	// The chosen filter lives in the URL, so /projects/?type=game can be shared with a recruiter.
+	const group = document.querySelector<HTMLElement>('.filters');
+	if (group) {
+		const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+		const rows = document.querySelectorAll<HTMLElement>('li[data-disciplines]');
+		const apply = (filter: string) => {
+			if (!buttons.some((button) => button.dataset.filter === filter)) filter = 'all';
+			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+			rows.forEach((row) => {
+				row.hidden = filter !== 'all' && !row.dataset.disciplines!.split(' ').includes(filter);
+			});
+			return filter;
+		};
+		buttons.forEach((button) =>
+			button.addEventListener('click', () => {
+				const filter = apply(button.dataset.filter!);
+				history.replaceState(null, '', filter === 'all' ? location.pathname : `?type=${filter}`);
+			}),
+		);
+		apply(new URLSearchParams(location.search).get('type') ?? 'all');
+		group.hidden = false;
+	}
+</script>

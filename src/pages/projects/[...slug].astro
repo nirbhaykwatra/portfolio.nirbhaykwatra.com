@@ -1,0 +1,232 @@
+---
+import { Image } from 'astro:assets';
+import { type CollectionEntry, render } from 'astro:content';
+import DisciplineTags from '../../components/DisciplineTags.astro';
+import { mdxComponents } from '../../components/mdx';
+import QuickGlance from '../../components/QuickGlance.astro';
+import Layout from '../../layouts/Base.astro';
+import { getProjects } from '../../lib/projects';
+
+export async function getStaticPaths() {
+	const projects = await getProjects();
+	return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+	project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const { Content, headings } = await render(project);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const date = data.date.toLocaleDateString('en-CA', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+---
+
+<Layout title={data.title} description={data.tagline} image={data.cover}>
+	<article>
+		<header class="intro">
+			<DisciplineTags disciplines={data.disciplines} draft={data.draft} />
+			<h1 class="page-title">{data.title}</h1>
+			<p class="lede">{data.tagline}</p>
+			<div class="meta text-links">
+				<time datetime={data.date.toISOString()}>{date}</time>
+				{data.links.map((link) => <a href={link.url}>{link.label}</a>)}
+			</div>
+		</header>
+
+		<div class="brief">
+			<section aria-labelledby="summary-title">
+				<h2 id="summary-title">Summary</h2>
+				<p>{data.summary.overview}</p>
+				{
+					data.summary.highlights.length > 0 && (
+						<ul>
+							{data.summary.highlights.map((item) => <li>{item}</li>)}
+						</ul>
+					)
+				}
+			</section>
+			<QuickGlance {...data.glance} />
+		</div>
+
+		{
+			data.cover && (
+				<Image class="cover" src={data.cover} alt={data.coverAlt ?? ''} width={1120} loading="eager" />
+			)
+		}
+
+		<h2 class="process-title" id="detailed-process">Detailed process</h2>
+		<div class:list={['process', { 'has-toc': toc.length > 2 }]}>
+			{
+				toc.length > 2 && (
+					<nav class="toc" aria-label="Sections in this write-up">
+						<details open>
+							<summary>On this page</summary>
+							<ul>
+								{toc.map((heading) => (
+									<li class={`depth-${heading.depth}`}>
+										<a href={`#${heading.slug}`}>{heading.text}</a>
+									</li>
+								))}
+							</ul>
+						</details>
+					</nav>
+				)
+			}
+			<div class="prose">
+				<Content components={mdxComponents} />
+			</div>
+		</div>
+	</article>
+	<p class="back"><a href="/projects">All projects</a></p>
+</Layout>
+
+<style>
+	.intro .page-title {
+		margin-top: 1rem;
+		max-width: 50rem;
+	}
+	.meta {
+		margin-top: 1rem;
+		font-size: 1rem;
+		color: var(--color-muted);
+	}
+	.brief {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 20rem;
+		gap: 3rem;
+		margin-block: 2.5rem;
+		padding-top: 2.5rem;
+		border-top: 1px solid var(--color-line);
+	}
+	.brief h2 {
+		font-size: 1.5rem;
+	}
+	.brief section h2 {
+		margin-bottom: 0.75rem;
+	}
+	.brief section p {
+		font-size: 1.3rem;
+		line-height: 1.6;
+		color: var(--color-heading);
+		max-width: 36rem;
+	}
+	.brief section ul {
+		list-style: disc;
+		padding-left: 1.3rem;
+		margin-top: 1rem;
+		max-width: 36rem;
+	}
+	.brief section li {
+		margin-top: 0.4rem;
+	}
+	.cover {
+		width: 100%;
+		height: auto;
+		border-radius: 8px;
+	}
+	.process-title {
+		font-size: 2.25rem;
+		margin-block: 4rem 2rem;
+		padding-top: 2.5rem;
+		border-top: 1px solid var(--color-line);
+	}
+	.process.has-toc {
+		display: grid;
+		grid-template-columns: 14rem minmax(0, 1fr);
+		gap: 3rem;
+	}
+	.toc {
+		font-size: 0.95rem;
+		line-height: 1.4;
+		position: sticky;
+		top: 1.5rem;
+		align-self: start;
+		max-height: calc(100vh - 3rem);
+		overflow-y: auto;
+	}
+	.toc summary {
+		color: var(--color-muted);
+		margin-bottom: 0.75rem;
+		cursor: pointer;
+	}
+	.toc ul {
+		list-style: none;
+		border-left: 1px solid var(--color-line);
+	}
+	.toc a {
+		display: block;
+		padding: 0.3rem 0 0.3rem 0.9rem;
+		margin-left: -1px;
+		border-left: 2px solid transparent;
+		color: var(--color-muted);
+		text-decoration: none;
+	}
+	.toc .depth-3 a {
+		padding-left: 1.8rem;
+	}
+	.toc a:hover,
+	.toc a[aria-current] {
+		color: var(--color-heading);
+	}
+	.toc a[aria-current] {
+		border-left-color: var(--color-link);
+	}
+	.back {
+		margin-top: 4rem;
+	}
+	@media (max-width: 900px) {
+		.brief,
+		.process.has-toc {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2rem;
+		}
+		.toc {
+			position: static;
+			max-height: none;
+		}
+	}
+</style>
+
+<script>
+	// Contents list: collapsed on small screens, and highlights the section being read.
+	const details = document.querySelector<HTMLDetailsElement>('.toc details');
+	if (details) {
+		if (window.matchMedia('(max-width: 900px)').matches) details.open = false;
+		const links = [...details.querySelectorAll<HTMLAnchorElement>('a')];
+		const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+		const update = () => {
+			let current = 0;
+			targets.forEach((target, i) => {
+				if (target && target.getBoundingClientRect().top < 120) current = i;
+			});
+			links.forEach((link, i) =>
+				i === current ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'),
+			);
+		};
+		document.addEventListener('scroll', update, { passive: true });
+		update();
+	}
+
+	// Copy buttons on code blocks.
+	document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+		const wrap = document.createElement('div');
+		wrap.className = 'code-wrap';
+		pre.replaceWith(wrap);
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'copy';
+		button.textContent = 'Copy';
+		button.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(pre.innerText);
+				button.textContent = 'Copied';
+			} catch {
+				button.textContent = 'Copy failed';
+			}
+			setTimeout(() => (button.textContent = 'Copy'), 1500);
+		});
+		wrap.append(pre, button);
+	});
+</script>

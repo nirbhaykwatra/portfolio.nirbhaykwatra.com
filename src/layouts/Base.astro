@@ -1,0 +1,30 @@
+---
+import type { ImageMetadata } from 'astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+interface Props {
+	title?: string;
+	description?: string;
+	image?: ImageMetadata;
+}
+
+const { title, description = SITE_DESCRIPTION, image } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={title ? `${title} | ${SITE_TITLE}` : SITE_TITLE} description={description} image={image} />
+	</head>
+	<body>
+		<a class="sr-only focus:not-sr-only focus:p-3" href="#content">Skip to content</a>
+		<Header />
+		<main id="content">
+			<div class="wrap"><slot /></div>
+		</main>
+		<Footer />
+	</body>
+</html>

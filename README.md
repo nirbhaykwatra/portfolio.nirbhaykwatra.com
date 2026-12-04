@@ -1,63 +1,99 @@
-# Astro Starter Kit: Blog
+# portfolio.nirbhaykwatra.com
 
-```sh
-npm create astro@latest -- --template blog
+Personal portfolio built with [Astro](https://docs.astro.build). Project write-ups are MDX.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `npm install` | Installs dependencies |
+| `npm run dev` | Local site at `localhost:4321`, drafts visible |
+| `npm run new:project -- my-slug` | Creates a new draft write-up |
+| `npm run build` | Builds to `dist/`, drafts left out |
+| `npm run preview` | Serves the built site |
+
+## Before you publish
+
+1. Fill in your email, GitHub, LinkedIn and resume path in `src/consts.ts`.
+2. Check the wording in `src/pages/index.astro` and `src/pages/about.astro`.
+3. Delete the `sample-*` folders in `src/content/projects/` when you no longer need them.
+
+## Writing a project
+
+Each project is a folder in `src/content/projects/`, with its images and clips beside `index.mdx`.
+The folder name becomes the URL.
+
+The frontmatter at the top of the file produces the page header:
+
+- `glance` is the Quick Glance box. Use `stackLabel: 'Core skills'` for non-code work.
+- `summary` is the recruiter summary: an `overview` plus up to three `highlights`.
+  Over 80 words in total fails the build.
+- `featured: true` shows it on the home page (the four newest featured projects).
+- `draft: true` hides it from the built site.
+
+Everything below the frontmatter is the Detailed Process essay. `##` and `###` headings build the
+contents list (shown when there are three or more). No section structure is required.
+
+## Blocks
+
+These work in any write-up without importing them. Media files do need an import:
+
+```mdx
+import shot from './shot.png';
+import clip from './clip.mp4';
+
+<Figure src={shot} alt="What it shows" caption="Why it matters" />
+
+<Video src={clip} label="What it shows" caption="..." />
+<Video src={clip} loop label="What it shows" />   {/* silent loop, instead of a GIF */}
+
+<YouTube id="VIDEO_ID" title="What it shows" caption="..." />
+
+<Gallery caption="...">
+  <Figure src={shot} alt="..." />
+  <Figure src={shot} alt="..." />
+</Gallery>
+
+<Note title="Why a custom A* grid">Explanation.</Note>
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Add `wide` to `Figure`, `Video`, `YouTube` or `Gallery` to extend past the text column.
 
-Features:
+Code blocks are ordinary fenced blocks. Wrap one in `Snippet` for a file name and caption, and
+keep the blank lines around the fence:
 
-- ✅ Minimal styling (make it your own!)
-- ✅ 100/100 Lighthouse performance
-- ✅ SEO-friendly with canonical URLs and Open Graph data
-- ✅ Sitemap support
-- ✅ RSS Feed support
-- ✅ Markdown & MDX support
+````mdx
+<Snippet title="Pathfinder.cs" caption="...">
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── content/
-│   ├── layouts/
-│   └── pages/
-├── astro.config.mjs
-├── README.md
-├── package.json
-└── tsconfig.json
+```csharp
+// code
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+</Snippet>
+````
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+`Excerpt` sets a passage of your own writing in a serif:
 
-The `src/content/` directory contains "collections" of related Markdown and MDX documents. Use `getCollection()` to retrieve posts from `src/content/blog/`, and type-check your frontmatter using an optional schema. See [Astro's Content Collections docs](https://docs.astro.build/en/guides/content-collections/) to learn more.
+```mdx
+<Excerpt source="Chapter 2">
 
-Any static assets, like images, can be placed in the `public/` directory.
+The passage.
 
-## 🧞 Commands
+</Excerpt>
+```
 
-All commands are run from the root of the project, from a terminal:
+Prefer MP4 over GIF (much smaller), and use YouTube for long videos so they stay out of the repository.
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+## Where things live
 
-## 👀 Want to learn more?
+| Path | Contains |
+| --- | --- |
+| `src/consts.ts` | Name, links, kinds of work and their colours |
+| `src/content.config.ts` | Frontmatter rules |
+| `src/styles/global.css` | Colours, fonts, write-up typography |
+| `src/components/mdx/` | The blocks above |
+| `templates/project/` | Starting point used by `new:project` |
 
-Check out [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
-
-## Credit
-
-This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+**Drafts are hidden, not secret.** Their pages are not built, but images and clips they import can
+still be copied into `dist/` under hashed names. Keep anything confidential out of the repository
+until you are allowed to publish it.

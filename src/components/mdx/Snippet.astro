@@ -1,0 +1,15 @@
+---
+interface Props {
+	/** Usually a file name */
+	title?: string;
+	caption?: string;
+}
+
+const { title, caption } = Astro.props;
+---
+
+<figure class="snippet">
+	{title && <div class="snippet-title">{title}</div>}
+	<slot />
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>

@@ -1,0 +1,104 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { DISCIPLINES } from '../consts';
+import { teamLabel } from '../lib/projects';
+import DisciplineTags from './DisciplineTags.astro';
+
+interface Props {
+	projects: CollectionEntry<'projects'>[];
+	headingLevel?: 'h2' | 'h3';
+}
+
+const { projects, headingLevel: Heading = 'h2' } = Astro.props;
+---
+
+<ul class="list">
+	{
+		projects.map(({ id, data }) => (
+			<li data-disciplines={data.disciplines.join(' ')} style={`--tag: ${DISCIPLINES[data.disciplines[0]].color}`}>
+				<div class="thumb">
+					{data.cover && <Image src={data.cover} alt="" width={640} height={400} fit="cover" />}
+				</div>
+				<div>
+					<Heading class="title">
+						<a href={`/projects/${id}/`}>{data.title}</a>
+					</Heading>
+					<p class="tagline">{data.tagline}</p>
+					<DisciplineTags disciplines={data.disciplines} draft={data.draft} />
+					<p class="facts">
+						<span>{data.glance.duration}</span>
+						<span>{teamLabel(data.glance.team)}</span>
+					</p>
+				</div>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.list {
+		list-style: none;
+	}
+	li {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+		gap: 2rem;
+		padding-block: 2rem;
+		border-top: 1px solid var(--color-line);
+	}
+	li[hidden] {
+		display: none;
+	}
+	.thumb {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border-radius: 8px;
+		align-self: start;
+		/* Shown when a project has no cover image (common for writing) */
+		background: color-mix(in srgb, var(--tag) 16%, var(--color-surface));
+		border-bottom: 4px solid var(--tag);
+	}
+	.thumb :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.title {
+		font-size: 1.625rem;
+		margin-bottom: 0.4rem;
+	}
+	.title a {
+		color: inherit;
+		text-decoration: none;
+	}
+	/* The whole row is clickable */
+	.title a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	li:hover .title a {
+		text-decoration: underline;
+		text-decoration-color: var(--tag);
+		text-decoration-thickness: 2px;
+	}
+	.tagline {
+		margin-bottom: 0.9rem;
+		max-width: 38rem;
+	}
+	.facts {
+		display: flex;
+		gap: 1.5rem;
+		margin-top: 0.9rem;
+		font-size: 0.95rem;
+		color: var(--color-muted);
+	}
+	@media (max-width: 700px) {
+		li {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+	}
+</style>

@@ -1,0 +1,50 @@
+---
+interface Props {
+	/** An imported .mp4/.webm, or a path to a file in public/ */
+	src: string;
+	/** What the clip shows, for screen readers */
+	label: string;
+	caption?: string;
+	poster?: string | { src: string };
+	/** Silent looping clip (use in place of a GIF) */
+	loop?: boolean;
+	wide?: boolean;
+}
+
+const { src, label, caption, poster, loop = false, wide } = Astro.props;
+const posterSrc = typeof poster === 'string' ? poster : poster?.src;
+---
+
+<figure class:list={['media', { wide }]}>
+	<video
+		src={src}
+		poster={posterSrc}
+		aria-label={label}
+		controls
+		playsinline
+		preload="metadata"
+		loop={loop}
+		muted={loop}
+		data-loop={loop ? '' : undefined}></video>
+	{caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+	// Looping clips play only while on screen, and not at all for reduced-motion users.
+	if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const { target, isIntersecting } of entries) {
+					const video = target as HTMLVideoElement;
+					if (isIntersecting) video.play().catch(() => {});
+					else video.pause();
+				}
+			},
+			{ threshold: 0.5 },
+		);
+		document.querySelectorAll<HTMLVideoElement>('video[data-loop]').forEach((video) => {
+			video.muted = true;
+			observer.observe(video);
+		});
+	}
+</script>

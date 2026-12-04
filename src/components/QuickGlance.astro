@@ -1,0 +1,72 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { teamLabel } from '../lib/projects';
+
+type Props = CollectionEntry<'projects'>['data']['glance'];
+
+const { duration, team, role, stackLabel, stack } = Astro.props;
+---
+
+{/* Laid out like an engine's inspector panel: property on the left, value on the right. */}
+<aside class="glance" aria-labelledby="glance-title">
+	<h2 id="glance-title">Quick Glance</h2>
+	<dl>
+		<div><dt>Duration</dt><dd>{duration}</dd></div>
+		<div><dt>Team</dt><dd>{teamLabel(team)}</dd></div>
+		{role && <div><dt>My role</dt><dd>{role}</dd></div>}
+		<div class="stack">
+			<dt>{stackLabel}</dt>
+			<dd>
+				<ul>{stack.map((item) => <li>{item}</li>)}</ul>
+			</dd>
+		</div>
+	</dl>
+</aside>
+
+<style>
+	.glance {
+		background: var(--color-surface);
+		border: 1px solid var(--color-line);
+		border-radius: 8px;
+		font-size: 1rem;
+		align-self: start;
+	}
+	h2 {
+		font-size: 1.05rem;
+		padding: 0.7rem 1.1rem;
+		border-bottom: 1px solid var(--color-line);
+	}
+	dl > div {
+		display: grid;
+		grid-template-columns: 6.5rem 1fr;
+		gap: 0.75rem;
+		padding: 0.65rem 1.1rem;
+	}
+	dl > div + div {
+		border-top: 1px solid var(--color-line);
+	}
+	dt {
+		color: var(--color-muted);
+	}
+	dd {
+		color: var(--color-heading);
+	}
+	dl > .stack {
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		list-style: none;
+	}
+	li {
+		font-size: 0.9rem;
+		line-height: 1.4;
+		padding: 0.2rem 0.55rem;
+		background: var(--color-bg);
+		border: 1px solid var(--color-line);
+		border-radius: 4px;
+	}
+</style>
