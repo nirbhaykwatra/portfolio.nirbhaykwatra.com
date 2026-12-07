@@ -6,18 +6,18 @@ export const SITE_DESCRIPTION =
 
 // Fill these in. Anything left empty is hidden, so there are never dead links.
 export const LINKS = {
-	email: '', // e.g. 'you@example.com'
-	github: '', // full URL
-	linkedin: '', // full URL
+	email: 'kwatranirbhay@gmail.com', // e.g. 'you@example.com'
+	github: 'https://github.com/nirbhaykwatra', // full URL
+	linkedin: 'https://www.linkedin.com/in/nirbhaykwatra/', // full URL
 	resume: '', // e.g. '/resume.pdf' (put the file in public/)
 };
 
 // The kinds of work a project can be tagged with. To add one, add a line here
 // and give it a colour; the schema, filters and tags pick it up.
 export const DISCIPLINES = {
-	game: { label: 'Game programming', color: '#f2b866' },
-	fullstack: { label: 'Full stack', color: '#72c6e0' },
-	level: { label: 'Level design', color: '#9ccf8a' },
+	game: { label: 'Game Programming', color: '#f2b866' },
+	fullstack: { label: 'Full Stack', color: '#72c6e0' },
+	level: { label: 'Level Design', color: '#9ccf8a' },
 	writing: { label: 'Writing', color: '#e7a0bd' },
 } as const;
 

@@ -1,12 +1,82 @@
 ---
 import { LINKS } from '../consts';
 
-const items = [
-	{ label: 'Email', href: LINKS.email && `mailto:${LINKS.email}` },
-	{ label: 'GitHub', href: LINKS.github },
-	{ label: 'LinkedIn', href: LINKS.linkedin },
-	{ label: 'Resume', href: LINKS.resume },
-].filter((item) => item.href);
+type Icon = 'email' | 'github' | 'linkedin' | 'resume';
+
+interface Item {
+    label: string;
+    href: string;
+    icon: Icon;
+}
+
+const items: Item[] = (
+    [
+        { label: 'Email', href: LINKS.email && `mailto:${LINKS.email}`, icon: 'email' },
+        { label: 'GitHub', href: LINKS.github, icon: 'github' },
+        { label: 'LinkedIn', href: LINKS.linkedin, icon: 'linkedin' },
+        { label: 'Resume', href: LINKS.resume, icon: 'resume' },
+    ] as { label: string; href: string | undefined; icon: Icon }[]
+).filter((item): item is Item => Boolean(item.href));
 ---
 
-{items.length > 0 && <div class="text-links">{items.map((item) => <a href={item.href}>{item.label}</a>)}</div>}
+{
+    items.length > 0 && (
+    <div class="contact-links">
+        {items.map((item) => (
+                <a href={item.href} class="contact-link">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        {item.icon === 'email' && (
+                                <path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1.4 2 7.1 6.1a1 1 0 0 0 1 0L19.6 7H4.4ZM20 8.4l-6.8 5.8a2.5 2.5 0 0 1-3.2 0L4 8.4V18h16V8.4Z" />
+                        )}
+                        {item.icon === 'github' && (
+                                <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .26.18.58.69.48A10 10 0 0 0 12 2Z" />
+                        )}
+                        {item.icon === 'linkedin' && (
+                                <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.6v1.64h.05c.5-.95 1.75-1.96 3.6-1.96 3.86 0 4.57 2.54 4.57 5.84V21h-4v-5.48c0-1.3-.02-2.98-1.82-2.98-1.82 0-2.1 1.42-2.1 2.88V21h-4V9Z" />
+                        )}
+                        {item.icon === 'resume' && (
+                                <path d="M7 2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm6 1.5V8h4.5L13 3.5ZM8 13h8v1.5H8V13Zm0 3h8v1.5H8V16.5ZM8 9.5h4V11H8V9.5Z" />
+                        )}
+                    </svg>
+                    <span>{item.label}</span>
+                </a>
+        ))}
+    </div>
+        )
+    }
+
+<style>
+    .contact-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .contact-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1rem;
+        border: 1px solid var(--color-line);
+        border-radius: 999px;
+        background: var(--color-text);
+        color: var(--color-surface);
+        font-size: 0.95rem;
+        line-height: 1;
+        text-decoration: none;
+        transition:
+                border-color 0.15s ease,
+                color 0.15s ease,
+                background 0.15s ease;
+    }
+    .contact-link:hover {
+        color: var(--color-heading);
+        border-color: var(--color-link);
+        background: color-mix(in srgb, var(--color-link) 12%, var(--color-surface));
+    }
+    .icon {
+        width: 1.1rem;
+        height: 1.1rem;
+        fill: currentColor;
+        flex-shrink: 0;
+    }
+</style>

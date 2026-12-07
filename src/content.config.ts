@@ -25,6 +25,7 @@ const projects = defineCollection({
 				// The "Quick Glance" box.
 				glance: z.object({
 					duration: z.string(),
+                    detailedDuration: z.string().optional(),
 					team: z.number().int().positive(),
 					role: z.string().optional(),
 					stackLabel: z.string().default('Tech stack'),

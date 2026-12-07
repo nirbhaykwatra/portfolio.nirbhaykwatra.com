@@ -4,8 +4,6 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
-import node from '@astrojs/node';
-
 import react from '@astrojs/react';
 
 import markdoc from '@astrojs/markdoc';
@@ -21,10 +19,6 @@ export default defineConfig({
   markdown: {
     shikiConfig: { theme: 'one-dark-pro' },
   },
-
-  adapter: node({
-    mode: 'standalone',
-  }),
 
   vite: {
     plugins: [tailwindcss()],

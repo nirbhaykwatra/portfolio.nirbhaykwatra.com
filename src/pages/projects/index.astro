@@ -13,77 +13,145 @@ const used = (Object.keys(DISCIPLINES) as Discipline[]).filter((id) =>
 
 <Layout title="Projects">
 	<h1 class="page-title">Projects</h1>
-	<p class="lede">Games, web apps, levels and writing.</p>
+	<p class="lede">All of my work, in one place. See it all or sort by tag.</p>
 
-	{
-		used.length > 1 && (
-			<div class="filters" role="group" aria-label="Filter by kind of work" hidden>
-				<button type="button" data-filter="all" aria-pressed="true">All</button>
-				{used.map((id) => (
-					<button type="button" data-filter={id} aria-pressed="false" style={`--tag: ${DISCIPLINES[id].color}`}>
-						{DISCIPLINES[id].label}
-					</button>
-				))}
-			</div>
-		)
-	}
+    {
+        projects.length > 1 && (
+            <div class="controls">
+                {used.length > 1 && (
+                        <div class="filters" role="group" aria-label="Filter by kind of work" hidden>
+                            <button type="button" data-filter="all" aria-pressed="true">All</button>
+                            {used.map((id) => (
+                                    <button type="button" data-filter={id} aria-pressed="false" style={`--tag: ${DISCIPLINES[id].color}`}>
+                                        {DISCIPLINES[id].label}
+                                    </button>
+                            ))}
+                        </div>
+                )}
+                <label class="sort">
+                    <span class="sort-label">Sort by</span>
+                    <select data-sort aria-label="Sort projects">
+                        <option value="date-desc">Newest to Oldest</option>
+                        <option value="date-asc">Oldest to Newest</option>
+                        <option value="title-asc">Title (A–Z)</option>
+                        <option value="title-desc">Title (Z–A)</option>
+                    </select>
+                </label>
+            </div>
+        )
+    }
 
-	{projects.length ? <ProjectList projects={projects} /> : <p>Project write-ups are on the way.</p>}
+    {projects.length ? <ProjectList projects={projects} /> : <p>Project write-ups are on the way.</p>}
 </Layout>
 
 <style>
-	.lede {
-		margin-bottom: 2rem;
-	}
-	.filters {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin-bottom: 2rem;
-	}
-	.filters[hidden] {
-		display: none;
-	}
-	button {
-		--tag: var(--color-link);
-		font-size: 1rem;
-		padding: 0.35rem 0.9rem;
-		border: 1px solid var(--color-line);
-		border-radius: 6px;
-		cursor: pointer;
-	}
-	button:hover {
-		border-color: var(--tag);
-	}
-	button[aria-pressed='true'] {
-		background: var(--tag);
-		border-color: var(--tag);
-		color: var(--color-bg);
-		font-weight: 700;
-	}
+    .lede {
+        margin-bottom: 2rem;
+    }
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .filters[hidden] {
+        display: none;
+    }
+    .sort {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+        color: var(--color-muted);
+        margin-left: auto;
+    }
+    .sort select {
+        font-size: 1rem;
+        padding: 0.35rem 0.6rem;
+        border: 1px solid var(--color-line);
+        border-radius: 6px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        cursor: pointer;
+    }
+    button {
+        --tag: var(--color-link);
+        font-size: 1rem;
+        padding: 0.35rem 0.9rem;
+        border: 1px solid var(--color-line);
+        border-radius: 6px;
+        cursor: pointer;
+    }
+    button:hover {
+        border-color: var(--tag);
+    }
+    button[aria-pressed='true'] {
+        background: var(--tag);
+        border-color: var(--tag);
+        color: var(--color-bg);
+        font-weight: 700;
+    }
 </style>
 
 <script>
-	// The chosen filter lives in the URL, so /projects/?type=game can be shared with a recruiter.
-	const group = document.querySelector<HTMLElement>('.filters');
-	if (group) {
-		const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
-		const rows = document.querySelectorAll<HTMLElement>('li[data-disciplines]');
-		const apply = (filter: string) => {
-			if (!buttons.some((button) => button.dataset.filter === filter)) filter = 'all';
-			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
-			rows.forEach((row) => {
-				row.hidden = filter !== 'all' && !row.dataset.disciplines!.split(' ').includes(filter);
-			});
-			return filter;
-		};
-		buttons.forEach((button) =>
-			button.addEventListener('click', () => {
-				const filter = apply(button.dataset.filter!);
-				history.replaceState(null, '', filter === 'all' ? location.pathname : `?type=${filter}`);
-			}),
-		);
-		apply(new URLSearchParams(location.search).get('type') ?? 'all');
-		group.hidden = false;
-	}
+    // The chosen filter and sort live in the URL, so /projects/?type=game&sort=title-asc can be shared.
+    const group = document.querySelector<HTMLElement>('.filters');
+    const list = document.querySelector<HTMLUListElement>('.list');
+    const sortSelect = document.querySelector<HTMLSelectElement>('[data-sort]');
+    const rows = document.querySelectorAll<HTMLElement>('li[data-disciplines]');
+
+    const sorters: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+        'date-desc': (a, b) => Number(b.dataset.date) - Number(a.dataset.date),
+        'date-asc': (a, b) => Number(a.dataset.date) - Number(b.dataset.date),
+        'title-asc': (a, b) => a.dataset.title!.localeCompare(b.dataset.title!),
+        'title-desc': (a, b) => b.dataset.title!.localeCompare(a.dataset.title!),
+    };
+
+    const applySort = (sort: string) => {
+        if (!list || !(sort in sorters)) sort = 'date-desc';
+        [...rows].sort(sorters[sort]).forEach((row) => list!.append(row));
+        return sort;
+    };
+
+    if (sortSelect) {
+        const sort = applySort(new URLSearchParams(location.search).get('sort') ?? 'date-desc');
+        sortSelect.value = sort;
+        sortSelect.addEventListener('change', () => {
+            const sort = applySort(sortSelect.value);
+            const params = new URLSearchParams(location.search);
+            params.set('sort', sort);
+            history.replaceState(null, '', `?${params}`);
+        });
+    }
+
+    if (group) {
+        const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+        const applyFilter = (filter: string) => {
+            if (!buttons.some((button) => button.dataset.filter === filter)) filter = 'all';
+            buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+            rows.forEach((row) => {
+                row.hidden = filter !== 'all' && !row.dataset.disciplines!.split(' ').includes(filter);
+            });
+            return filter;
+        };
+        buttons.forEach((button) =>
+            button.addEventListener('click', () => {
+                const filter = applyFilter(button.dataset.filter!);
+                const params = new URLSearchParams(location.search);
+                if (filter === 'all') params.delete('type');
+                else params.set('type', filter);
+                const query = params.toString();
+                history.replaceState(null, '', query ? `?${query}` : location.pathname);
+            }),
+        );
+        applyFilter(new URLSearchParams(location.search).get('type') ?? 'all');
+        group.hidden = false;
+    }
 </script>

@@ -21,43 +21,87 @@ const shown = (featured.length ? featured : projects).slice(0, 4);
 		<ContactLinks />
 	</section>
 
-	<section>
-		<h2 class="section-title">Selected work</h2>
-		{
-			shown.length ? (
-				<>
-					<ProjectList projects={shown} headingLevel="h3" />
-					<p><a href="/projects">See all projects</a></p>
-				</>
-			) : (
-				<p>Project write-ups are on the way.</p>
-			)
-		}
-	</section>
+    <section>
+        <div class="section-header">
+            <h2 class="section-title">Selected work</h2>
+            {
+                shown.length > 0 && (
+                            <a class="cta-button" href="/projects">
+                                See all projects
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                )
+            }
+        </div>
+        {
+            shown.length ? (
+                    <ProjectList projects={shown} headingLevel="h3" />
+            ) : (
+                    <p>Project write-ups are on the way.</p>
+            )
+        }
+    </section>
 </Layout>
 
 <style>
-	.hero {
-		padding-block: 1.5rem 5rem;
-	}
-	h1 {
-		font-size: clamp(3.25rem, 11vw, 7.5rem);
-		font-weight: 800;
-		letter-spacing: -0.035em;
-		line-height: 0.95;
-		margin-bottom: 2rem;
-	}
-	.hero p {
-		font-size: 1.375rem;
-		line-height: 1.55;
-		max-width: 36rem;
-		margin-bottom: 0.75rem;
-	}
-	.hero :global(.text-links) {
-		margin-top: 1.5rem;
-	}
-	.section-title {
-		font-size: 1.5rem;
-		margin-bottom: 1.25rem;
-	}
+    .hero {
+        padding-block: 1.5rem 5rem;
+    }
+    h1 {
+        font-size: clamp(3.25rem, 11vw, 7.5rem);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 0.95;
+        margin-bottom: 2rem;
+    }
+    .hero p {
+        font-size: 1.375rem;
+        line-height: 1.55;
+        max-width: 36rem;
+        margin-bottom: 0.75rem;
+    }
+    .hero :global(.contact-links) {
+        margin-top: 1.5rem;
+    }
+    .section-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        margin-bottom: 1.5rem;
+    }
+    .section-title {
+        font-size: 1.5rem;
+    }
+    .cta-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.8rem 1.75rem;
+        border-radius: 999px;
+        background: var(--color-link);
+        color: var(--color-bg);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition:
+                transform 0.15s ease,
+                background 0.15s ease;
+    }
+    .cta-button span {
+        transition: transform 0.15s ease;
+    }
+    .cta-button:hover {
+        color: var(--color-bg);
+        background: var(--color-heading);
+        transform: translateY(-2px);
+    }
+    .cta-button:hover span {
+        transform: translateX(3px);
+    }
+    .cta-button:focus-visible {
+        outline-offset: 4px;
+    }
 </style>

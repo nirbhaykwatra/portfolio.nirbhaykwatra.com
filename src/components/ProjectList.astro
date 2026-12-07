@@ -16,7 +16,12 @@ const { projects, headingLevel: Heading = 'h2' } = Astro.props;
 <ul class="list">
 	{
 		projects.map(({ id, data }) => (
-			<li data-disciplines={data.disciplines.join(' ')} style={`--tag: ${DISCIPLINES[data.disciplines[0]].color}`}>
+                <li
+                        data-disciplines={data.disciplines.join(' ')}
+                        data-date={data.date.valueOf()}
+                        data-title={data.title.toLowerCase()}
+                        style={`--tag: ${DISCIPLINES[data.disciplines[0]].color}`}
+                >
 				<div class="thumb">
 					{data.cover && <Image src={data.cover} alt="" width={640} height={400} fit="cover" />}
 				</div>
@@ -37,29 +42,32 @@ const { projects, headingLevel: Heading = 'h2' } = Astro.props;
 </ul>
 
 <style>
-	.list {
-		list-style: none;
-	}
-	li {
-		position: relative;
-		display: grid;
-		grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
-		gap: 2rem;
-		padding-block: 2rem;
-		border-top: 1px solid var(--color-line);
-	}
-	li[hidden] {
-		display: none;
-	}
-	.thumb {
-		aspect-ratio: 16 / 10;
-		overflow: hidden;
-		border-radius: 8px;
-		align-self: start;
-		/* Shown when a project has no cover image (common for writing) */
-		background: color-mix(in srgb, var(--tag) 16%, var(--color-surface));
-		border-bottom: 4px solid var(--tag);
-	}
+    .list {
+        display: flex;
+        flex-direction: row;
+        list-style: none;
+        gap: 2rem;
+    }
+    li {
+        position: relative;
+        gap: 3rem;
+        /* Equal-width cards regardless of content (cover image or not) */
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    li[hidden] {
+        display: none;
+    }
+    .thumb {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        border-radius: 8px;
+        align-self: start;
+        /* Shown when a project has no cover image (common for writing) */
+        background: color-mix(in srgb, var(--tag) 16%, var(--color-surface));
+        border-bottom: 4px solid var(--tag);
+    }
 	.thumb :global(img) {
 		width: 100%;
 		height: 100%;
@@ -68,6 +76,7 @@ const { projects, headingLevel: Heading = 'h2' } = Astro.props;
 	.title {
 		font-size: 1.625rem;
 		margin-bottom: 0.4rem;
+        margin-top: 0.4rem;
 	}
 	.title a {
 		color: inherit;
@@ -95,10 +104,13 @@ const { projects, headingLevel: Heading = 'h2' } = Astro.props;
 		font-size: 0.95rem;
 		color: var(--color-muted);
 	}
-	@media (max-width: 700px) {
-		li {
-			grid-template-columns: 1fr;
-			gap: 1rem;
-		}
-	}
+    @media (max-width: 700px) {
+        .list {
+            flex-direction: column;
+        }
+        li {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+    }
 </style>

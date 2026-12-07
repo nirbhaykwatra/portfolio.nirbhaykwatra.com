@@ -4,14 +4,15 @@ import { teamLabel } from '../lib/projects';
 
 type Props = CollectionEntry<'projects'>['data']['glance'];
 
-const { duration, team, role, stackLabel, stack } = Astro.props;
+const { duration, detailedDuration, team, role, stackLabel, stack } = Astro.props;
+
 ---
 
 {/* Laid out like an engine's inspector panel: property on the left, value on the right. */}
 <aside class="glance" aria-labelledby="glance-title">
 	<h2 id="glance-title">Quick Glance</h2>
 	<dl>
-		<div><dt>Duration</dt><dd>{duration}</dd></div>
+		<div><dt>Duration</dt><dd>{detailedDuration === '' || !detailedDuration ? duration : detailedDuration}</dd></div>
 		<div><dt>Team</dt><dd>{teamLabel(team)}</dd></div>
 		{role && <div><dt>My role</dt><dd>{role}</dd></div>}
 		<div class="stack">
