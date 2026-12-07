@@ -31,7 +31,16 @@ const date = data.date.toLocaleDateString('en-CA', { year: 'numeric', month: 'lo
 			<p class="lede">{data.tagline}</p>
 			<div class="meta text-links">
 				<time datetime={data.date.toISOString()}>{date}</time>
-				{data.links.map((link) => <a href={link.url}>{link.label}</a>)}
+				{data.links.map((link) => (
+                    <a
+                        href={link.url}
+                        data-umami-event="project-link-click"
+                        data-umami-event-project={project.id}
+                        data-umami-event-label={link.label}
+                    >
+                        {link.label}
+                    </a>
+                ))}
 			</div>
 		</header>
 

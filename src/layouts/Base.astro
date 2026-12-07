@@ -26,5 +26,9 @@ const { title, description = SITE_DESCRIPTION, image } = Astro.props;
 			<div class="wrap"><slot /></div>
 		</main>
 		<Footer />
+        <script>
+            import '../scripts/tracking';
+        </script>
 	</body>
 </html>
+

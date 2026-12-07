@@ -101,6 +101,8 @@ const used = (Object.keys(DISCIPLINES) as Discipline[]).filter((id) =>
 </style>
 
 <script>
+    import { track } from '../../lib/analytics';
+
     // The chosen filter and sort live in the URL, so /projects/?type=game&sort=title-asc can be shared.
     const group = document.querySelector<HTMLElement>('.filters');
     const list = document.querySelector<HTMLUListElement>('.list');
@@ -125,6 +127,7 @@ const used = (Object.keys(DISCIPLINES) as Discipline[]).filter((id) =>
         sortSelect.value = sort;
         sortSelect.addEventListener('change', () => {
             const sort = applySort(sortSelect.value);
+            track('project-sort', { sort });
             const params = new URLSearchParams(location.search);
             params.set('sort', sort);
             history.replaceState(null, '', `?${params}`);
@@ -144,6 +147,7 @@ const used = (Object.keys(DISCIPLINES) as Discipline[]).filter((id) =>
         buttons.forEach((button) =>
             button.addEventListener('click', () => {
                 const filter = applyFilter(button.dataset.filter!);
+                track('project-filter', { filter });
                 const params = new URLSearchParams(location.search);
                 if (filter === 'all') params.delete('type');
                 else params.set('type', filter);

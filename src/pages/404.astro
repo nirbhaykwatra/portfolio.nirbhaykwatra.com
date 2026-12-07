@@ -6,3 +6,11 @@ import Layout from '../layouts/Base.astro';
 	<h1 class="page-title">Page not found</h1>
 	<p class="lede">That address doesn't match anything here. <a href="/projects">Browse the projects</a>.</p>
 </Layout>
+
+<script>
+	import { track } from '../lib/analytics';
+
+	window.addEventListener('load', () => {
+		track('not-found', { path: location.pathname, referrer: document.referrer || 'direct' });
+	});
+</script>

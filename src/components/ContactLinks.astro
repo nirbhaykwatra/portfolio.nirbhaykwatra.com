@@ -23,7 +23,12 @@ const items: Item[] = (
     items.length > 0 && (
     <div class="contact-links">
         {items.map((item) => (
-                <a href={item.href} class="contact-link">
+                <a
+                        href={item.href}
+                        class="contact-link"
+                        data-umami-event={item.icon === 'resume' ? 'resume-download' : 'contact-click'}
+                        data-umami-event-method={item.icon}
+                >
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         {item.icon === 'email' && (
                                 <path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1.4 2 7.1 6.1a1 1 0 0 0 1 0L19.6 7H4.4ZM20 8.4l-6.8 5.8a2.5 2.5 0 0 1-3.2 0L4 8.4V18h16V8.4Z" />
