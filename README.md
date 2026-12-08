@@ -32,13 +32,97 @@ Personal portfolio built with [Astro](https://docs.astro.build). Project write-u
 Each project is a folder in `src/content/projects/`, with its images and clips beside `index.mdx`.
 The folder name becomes the URL.
 
-The frontmatter at the top of the file produces the page header:
+The frontmatter at the top of the file produces the page header (every field is listed in the
+[Frontmatter reference](#frontmatter-reference) below):
 
 - `glance` is the Quick Glance box. Use `stackLabel: 'Core skills'` for non-code work.
 - `summary` is the recruiter summary: an `overview` plus up to three `highlights`.
   Over 80 words in total fails the build.
 - `featured: true` shows it on the home page (the four newest featured projects).
 - `draft: true` hides it from the built site.
+
+### Frontmatter reference
+
+The rules live in `src/content.config.ts`, and an invalid file fails the build with a message naming
+the field. `templates/project/index.mdx` is a ready-made starting point.
+
+#### Top level
+
+| Field | Required | Type | What it does |
+| --- | --- | --- | --- |
+| `title` | Yes | string | Page heading and card title. |
+| `tagline` | Yes | string | One-line description shown on project cards and under the title. |
+| `date` | Yes | date (`2026-01-31`) | Used for sorting (newest first) and for choosing the newest featured projects. |
+| `disciplines` | Yes | list, at least one | Kinds of work, used for tags and the filter on `/projects/`. Allowed values: `game`, `fullstack`, `level`, `writing` (defined in `DISCIPLINES` in `src/consts.ts`). |
+| `featured` | No (`false`) | boolean | `true` shows the project on the home page (the four newest featured). |
+| `draft` | No (`false`) | boolean | `true` leaves the project out of the production build. It still shows under `npm run dev`. |
+| `cover` | No | image path (`'./cover.png'`) | Cover image on the project card and the top of the page. Without it, cards show a placeholder. |
+| `coverAlt` | Required if `cover` is set | string | Alt text for the cover. The build fails if `cover` has no `coverAlt`. |
+| `glance` | Yes | object | The Quick Glance box. See below. |
+| `summary` | Yes | object | The recruiter summary. See below. |
+| `links` | No (`[]`) | list | Buttons in the project header. See below. |
+
+#### `glance`
+
+| Field | Required | Type | What it does |
+| --- | --- | --- | --- |
+| `duration` | Yes | string | Length of the project, e.g. `'3 months'`. Shown on project cards, and in the Quick Glance box unless `detailedDuration` is set. |
+| `detailedDuration` | No | string | A more precise duration (e.g. `'Jan to Mar 2026, part-time'`). Replaces `duration` in the Quick Glance box only. Cards still show `duration`. |
+| `team` | Yes | positive integer | Team size. `1` is shown as solo work, anything else as a team count. |
+| `role` | No | string | Your role. The "My role" row is hidden when omitted. |
+| `stackLabel` | No (`'Tech stack'`) | string | Label for the stack row. Use `'Core skills'` for non-code work. |
+| `stack` | Yes | list, at least one | Tools, languages or skills, shown as small tags. |
+
+#### `summary`
+
+| Field | Required | Type | What it does |
+| --- | --- | --- | --- |
+| `overview` | Yes | string | What you made, for whom, and why it mattered. |
+| `highlights` | No (`[]`) | list, at most 3 | Short bullet points for the strongest results. |
+
+`overview` and all `highlights` together may not exceed 80 words (`SUMMARY_WORD_LIMIT` in
+`src/consts.ts`), or the build fails.
+
+#### `links`
+
+Each entry needs both fields:
+
+| Field | Type | What it does |
+| --- | --- | --- |
+| `label` | string | Button text, also the label recorded in analytics (e.g. `'Source code'`, `'Play on itch.io'`). |
+| `url` | full URL | Where the button goes. Must be a valid URL including `https://`. |
+
+#### Example
+
+```yaml
+---
+title: 'Project title'
+tagline: 'One sentence on what it is.'
+date: 2026-01-01
+disciplines: [game, level]
+featured: true
+draft: false
+cover: './cover.png'
+coverAlt: 'What the cover image shows'
+
+glance:
+  duration: '3 months'
+  detailedDuration: 'Jan to Mar 2026, part-time'
+  team: 4
+  role: 'Gameplay programmer'
+  stackLabel: 'Tech stack'
+  stack: ['Unity', 'C#']
+
+summary:
+  overview: 'What you made, for whom, and why it mattered.'
+  highlights:
+    - 'The most impressive thing you did.'
+
+links:
+  - label: 'Source code'
+    url: 'https://github.com/...'
+---
+```
 
 Everything below the frontmatter is the Detailed Process essay. `##` and `###` headings build the
 contents list (shown when there are three or more). No section structure is required.
