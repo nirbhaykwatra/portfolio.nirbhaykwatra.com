@@ -29,11 +29,12 @@ const date = data.date.toLocaleDateString('en-CA', { year: 'numeric', month: 'lo
 			<DisciplineTags disciplines={data.disciplines} draft={data.draft} />
 			<h1 class="page-title">{data.title}</h1>
 			<p class="lede">{data.tagline}</p>
-			<div class="meta text-links">
+			<div class="meta project-links">
 				<time datetime={data.date.toISOString()}>{date}</time>
 				{data.links.map((link) => (
                     <a
                         href={link.url}
+						class="project-link"
                         data-umami-event="project-link-click"
                         data-umami-event-project={project.id}
                         data-umami-event-label={link.label}
@@ -146,6 +147,36 @@ const date = data.date.toLocaleDateString('en-CA', { year: 'numeric', month: 'lo
 		grid-template-columns: 14rem minmax(0, 1fr);
 		gap: 3rem;
 	}
+
+	.project-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+		align-items: center;
+    }
+    .project-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.55rem 1rem;
+        border: 1px solid var(--color-line);
+        border-radius: 999px;
+        background: var(--color-text);
+        color: var(--color-surface);
+        font-size: 0.95rem;
+        line-height: 1;
+        text-decoration: none;
+        transition:
+                border-color 0.15s ease,
+                color 0.15s ease,
+                background 0.15s ease;
+    }
+    .project-link:hover {
+        color: var(--color-heading);
+        border-color: var(--color-link);
+        background: color-mix(in srgb, var(--color-link) 12%, var(--color-surface));
+    }
+
 	.toc {
 		font-size: 0.95rem;
 		line-height: 1.4;
